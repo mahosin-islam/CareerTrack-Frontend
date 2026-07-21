@@ -1,13 +1,13 @@
 import { Outlet } from "react-router"
-import Footer from "./footer"
-import Nav from "./Nav"
+import { Navbar } from "./Nav"
+import { Footer } from "./Footer"
 
 
 
 function MainLayout() {
   return (
-    <div className="mt-2">
-        <Nav/>
+    <div className="">
+        <Navbar/>
         <Outlet/>
         <Footer/>
       

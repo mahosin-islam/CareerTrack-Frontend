@@ -1,47 +1,67 @@
 import { createBrowserRouter } from 'react-router-dom';
 
+// Layouts
 import MainLayout from '../components/layout/MainLayout';
+
+// Pages
+import { LandingPage } from '../pages/LandingPage';
+import { LoginPage } from '../pages/LoginPage';
+import { RegisterPage } from '../pages/RegisterPage';
+
+import { NotFoundPage } from '../pages/NotFoundPage';
+import { DashboardLayout } from '../components/layout/DashboardLayout';
 import DashboardPage from '../pages/DashboardPage';
-import LandingPage from '../pages/LandingPage';
-import RegisterPage from '../pages/RegisterPage';
-import LoginPage from '../pages/LoginPage';
-import ApplicationsPage from '../pages/ApplicationsPage';
-import NotFoundPage from '../pages/NotFoundPage';
+
+import { AddApplicationPage } from '../pages/AddApplicationPage';
+import { ApplicationsPage } from '../pages/ApplicationsPage';
 
 export const appRouter = createBrowserRouter([
-
+  // 🟢 1. Public Routes (সহজ Navbar লেআউট - Landing, Login, Register)
   {
     path: '/',
     element: <MainLayout />,
     children: [
       {
-        index:true,
-        element:<LandingPage/>
+        index: true,
+        element: <LandingPage />,
       },
       {
-    path: '/login',
-    element: <LoginPage />,
-  },
-  {
-    path: '/register',
-    element: <RegisterPage />,
-  },
+        path: 'login',
+        element: <LoginPage />,
+      },
       {
-        path: '/dashboard',
+        path: 'register',
+        element: <RegisterPage />,
+      },
+    ],
+  },
+
+  // 🔒 2. Protected Dashboard Routes (সাইডবার লেআউট সহ ড্যাশবোর্ড)
+  {
+    path: '/dashboard',
+    element: (
+     
+        <DashboardLayout />
+      
+    ),
+    children: [
+      {
+        index: true, // URL: /dashboard (Overview/Stats দেখাবে)
         element: <DashboardPage />,
       },
       {
-        path: '/applications',
+        path: 'applications', // URL: /dashboard/applications (Applications Table দেখাবে)
         element: <ApplicationsPage />,
       },
-     
+      { path: 'add-application', 
+        
+        element: <AddApplicationPage /> }
     ],
-  
-},
-  {
-    path: '*',
-    element: <NotFoundPage />
   },
 
-
+  // 🔴 3. 404 Page
+  {
+    path: '*',
+    element: <NotFoundPage />,
+  },
 ]);
