@@ -14,7 +14,7 @@ import DashboardPage from '../pages/DashboardPage';
 
 import { AddApplicationPage } from '../pages/AddApplicationPage';
 import { ApplicationsPage } from '../pages/ApplicationsPage';
-import { ProtectedRoute } from './protected-route';
+
 
 export const appRouter = createBrowserRouter([
   // 🟢 1. Public Routes (সহজ Navbar লেআউট - Landing, Login, Register)
