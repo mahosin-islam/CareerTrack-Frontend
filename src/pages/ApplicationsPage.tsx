@@ -55,8 +55,9 @@ export const ApplicationsPage: React.FC = () => {
   const [source, setSource] = useState<string>('');
   const [sort, setSort] = useState<string>('newest');
 
-  // ⚙️ Modal State
+  // ⚙️ Modal States
   const [editingApp, setEditingApp] = useState<Application | null>(null);
+  const [viewingApp, setViewingApp] = useState<Application | null>(null); // 👁️ View Modal State
 
   // ⏱️ Debounce Search Query (500ms delay)
   useEffect(() => {
@@ -75,9 +76,9 @@ export const ApplicationsPage: React.FC = () => {
   } = useQuery({
     queryKey: ['applications', { search: debouncedSearch, status, source, sort }],
     queryFn: () => fetchApplications({ search: debouncedSearch, status, source, sort }),
-    staleTime: 0, // ডাটাকে তাজা রাখতে staleTime 0 করে দেওয়া হলো
-    refetchOnMount: 'always', // এই পেজে ঢুকলেই সবসময় ফ্রেশ ডাটা ফেচ করবে
-    refetchOnWindowFocus: true, // ব্রাউজার ট্যাবে ফোকাস করলে আপডেট ফেচ করবে
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
   // 🗑️ 2. Delete Mutation
@@ -254,6 +255,14 @@ export const ApplicationsPage: React.FC = () => {
                     {/* Action Buttons */}
                     <td className="py-4 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        {/* 👁️ View Button */}
+                        <button
+                          onClick={() => setViewingApp(app)}
+                          className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition"
+                        >
+                          View
+                        </button>
+
                         <button
                           onClick={() => setEditingApp(app)}
                           className="px-2.5 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition"
@@ -276,6 +285,105 @@ export const ApplicationsPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* 👁️ VIEW DETAILS MODAL POPUP */}
+      {viewingApp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white w-full max-w-lg rounded-xl shadow-xl border border-gray-200 overflow-hidden animate-in fade-in duration-200">
+            {/* Header */}
+            <div className="flex justify-between items-center p-5 border-b border-gray-100 bg-slate-50">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">{viewingApp.companyName}</h3>
+                <p className="text-xs text-gray-500">{viewingApp.jobTitle}</p>
+              </div>
+              <button
+                onClick={() => setViewingApp(null)}
+                className="text-gray-400 hover:text-gray-600 text-lg font-bold p-1 rounded-lg transition"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Details Content */}
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 uppercase tracking-wider">Status</span>
+                  <div className="mt-1">{getStatusBadge(viewingApp.status)}</div>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 uppercase tracking-wider">Source</span>
+                  <span className="mt-1 inline-block text-sm font-semibold text-gray-800">
+                    {viewingApp.source}
+                  </span>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 uppercase tracking-wider">Application Date</span>
+                  <p className="mt-1 text-sm font-medium text-gray-800">
+                    {viewingApp.applicationDate ? new Date(viewingApp.applicationDate).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    }) : 'N/A'}
+                  </p>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-gray-500 uppercase tracking-wider">Job Link</span>
+                  {viewingApp.jobUrl ? (
+                    <a
+                      href={viewingApp.jobUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 text-sm text-indigo-600 hover:underline font-medium inline-flex items-center gap-1"
+                    >
+                      Visit Job Post ↗
+                    </a>
+                  ) : (
+                    <p className="mt-1 text-sm text-gray-400">No link provided</p>
+                  )}
+                </div>
+              </div>
+
+              <hr className="border-gray-100" />
+
+              <div>
+                <span className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Notes</span>
+                <div className="p-3 bg-slate-50 border border-gray-200 rounded-lg min-h-[80px]">
+                  {viewingApp.notes ? (
+                    <p className="text-sm text-gray-700 whitespace-pre-wrap">{viewingApp.notes}</p>
+                  ) : (
+                    <p className="text-xs text-gray-400 italic">No notes added for this application.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex justify-between items-center px-6 py-4 bg-slate-50 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingApp(viewingApp);
+                  setViewingApp(null);
+                }}
+                className="px-4 py-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition"
+              >
+                Edit Application
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewingApp(null)}
+                className="px-4 py-2 bg-gray-900 text-white hover:bg-gray-800 rounded-lg text-xs font-medium transition"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 🪟 EDIT MODAL POPUP */}
       {editingApp && (
