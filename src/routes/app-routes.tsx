@@ -1,23 +1,20 @@
 import { createBrowserRouter } from 'react-router-dom';
 
-// Layouts
 import MainLayout from '../components/layout/MainLayout';
+import { DashboardLayout } from '../components/layout/DashboardLayout';
 
-// Pages
 import { LandingPage } from '../pages/LandingPage';
 import { LoginPage } from '../pages/LoginPage';
 import { RegisterPage } from '../pages/RegisterPage';
-
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { DashboardLayout } from '../components/layout/DashboardLayout';
 import DashboardPage from '../pages/DashboardPage';
-
 import { AddApplicationPage } from '../pages/AddApplicationPage';
 import { ApplicationsPage } from '../pages/ApplicationsPage';
+import { ProtectedRoute } from './protected-route';
+
 
 
 export const appRouter = createBrowserRouter([
-  // 🟢 1. Public Routes (সহজ Navbar লেআউট - Landing, Login, Register)
   {
     path: '/',
     element: <MainLayout />,
@@ -37,34 +34,30 @@ export const appRouter = createBrowserRouter([
     ],
   },
 
-  
-  {
-    path: '/dashboard',
-    element: (
-     
-        <DashboardLayout />
-      
-    ),
-    children: [
-      {
-        index: true, // URL: /dashboard (Overview/Stats দেখাবে)
-        element:
-      
-            <DashboardPage />,
-       
-      
-      },
-      {
-        path: 'applications', // URL: /dashboard/applications (Applications Table দেখাবে)
-        element: <ApplicationsPage />,
-      },
-      { path: 'add-application', 
-        
-        element: <AddApplicationPage /> }
-    ],
-  },
 
-  // 🔴 3. 404 Page
+  {
+  element: <ProtectedRoute />, 
+  children: [
+    {
+      path: '/dashboard',
+      element: <DashboardLayout />,
+      children: [
+        {
+          index: true,
+          element: <DashboardPage />,
+        },
+        {
+          path: 'applications',
+          element: <ApplicationsPage />,
+        },
+        {
+          path: 'add-application',
+          element: <AddApplicationPage />,
+        },
+      ],
+    },
+  ],
+},
   {
     path: '*',
     element: <NotFoundPage />,

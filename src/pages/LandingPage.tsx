@@ -22,7 +22,7 @@ export const LandingPage: React.FC = () => {
         </h1>
 
         <p className="mt-6 text-lg sm:text-xl text-gray-600 max-w-2xl">
-          Say hell Mahosin goodbye to messy spreadsheets. Organize your job search, track interview statuses, and get actionable stats with CareerTrack Lite.
+          Say goodbye to messy spreadsheets. Organize your job search, track interview statuses, and get actionable stats with CareerTrack Lite.
         </p>
 
         <div className="mt-8 flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center">

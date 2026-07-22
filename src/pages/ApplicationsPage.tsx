@@ -67,7 +67,7 @@ export const ApplicationsPage: React.FC = () => {
   } = useQuery({
     queryKey: ['applications', { search, status, source, sort }], // ফিল্টার পরিবর্তন হলেই অটো ডাটা আপডেট হবে
     queryFn: () => fetchApplications({ search, status, source, sort }),
-    staleTime: 1000 * 60 * 3, // ৩ মিনিট ডাটা ফ্রেশ থাকবে
+    staleTime: 1000 * 60 * 3, 
   });
 
   // 🗑️ 2. Delete Mutation
