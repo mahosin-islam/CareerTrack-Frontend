@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../services/api-client';
@@ -50,31 +50,40 @@ export const ApplicationsPage: React.FC = () => {
 
   // 🔍 Filters
   const [search, setSearch] = useState<string>('');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   const [status, setStatus] = useState<string>('');
   const [source, setSource] = useState<string>('');
   const [sort, setSort] = useState<string>('newest');
 
-  // ⚙️ Dropdown & Modal States
-  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+  // ⚙️ Modal State
   const [editingApp, setEditingApp] = useState<Application | null>(null);
 
-  // 🚀 1. Fetching Applications with TanStack Query
+  // ⏱️ Debounce Search Query (500ms delay)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // 🚀 1. Fetching Applications with Auto-Refetch configuration
   const {
     data: applications = [],
     isLoading,
     isError,
     error,
   } = useQuery({
-    queryKey: ['applications', { search, status, source, sort }], // ফিল্টার পরিবর্তন হলেই অটো ডাটা আপডেট হবে
-    queryFn: () => fetchApplications({ search, status, source, sort }),
-    staleTime: 1000 * 60 * 3, 
+    queryKey: ['applications', { search: debouncedSearch, status, source, sort }],
+    queryFn: () => fetchApplications({ search: debouncedSearch, status, source, sort }),
+    staleTime: 0, // ডাটাকে তাজা রাখতে staleTime 0 করে দেওয়া হলো
+    refetchOnMount: 'always', // এই পেজে ঢুকলেই সবসময় ফ্রেশ ডাটা ফেচ করবে
+    refetchOnWindowFocus: true, // ব্রাউজার ট্যাবে ফোকাস করলে আপডেট ফেচ করবে
   });
 
   // 🗑️ 2. Delete Mutation
   const deleteMutation = useMutation({
     mutationFn: deleteApplication,
     onSuccess: () => {
-      // ডিলিট সফল হলে অ্যাপ্লিকেশান এবং ড্যাশবোর্ডের ক্যাশ ডাটা ইনভ্যালিডেট করে রি-ফেচ করবে
       queryClient.invalidateQueries({ queryKey: ['applications'] });
     },
     onError: (err: any) => {
@@ -86,7 +95,6 @@ export const ApplicationsPage: React.FC = () => {
   const updateMutation = useMutation({
     mutationFn: updateApplication,
     onSuccess: () => {
-      // আপডেট সফল হলে ক্যাশ রিফ্রেশ করবে এবং মোডাল বন্ধ করবে
       queryClient.invalidateQueries({ queryKey: ['applications'] });
       setEditingApp(null);
     },
@@ -97,7 +105,6 @@ export const ApplicationsPage: React.FC = () => {
 
   // Handlers
   const handleDelete = (id: string) => {
-    setActiveMenuId(null);
     if (window.confirm('Are you sure you want to delete this application?')) {
       deleteMutation.mutate(id);
     }
@@ -139,7 +146,7 @@ export const ApplicationsPage: React.FC = () => {
           to="/dashboard/add-application"
           className="px-4 py-2 bg-indigo-600 text-white font-medium text-sm rounded-lg hover:bg-indigo-700 transition flex items-center gap-2 shadow-sm"
         >
-          <span className="brightness-0 invert">➕</span> Add Application
+          <span>➕</span> Add Application
         </Link>
       </div>
 
@@ -190,7 +197,7 @@ export const ApplicationsPage: React.FC = () => {
       </div>
 
       {/* 3. Table Area */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-visible">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="p-12 text-center text-gray-500 font-medium animate-pulse">
             Loading applications...
@@ -226,7 +233,7 @@ export const ApplicationsPage: React.FC = () => {
                           href={app.jobUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-indigo-600 hover:underline"
+                          className="text-indigo-600 hover:underline inline-flex items-center gap-1"
                         >
                           {app.jobTitle} ↗
                         </a>
@@ -241,41 +248,26 @@ export const ApplicationsPage: React.FC = () => {
                     </td>
                     <td className="py-4 px-4">{getStatusBadge(app.status)}</td>
                     <td className="py-4 px-4 text-gray-500">
-                      {new Date(app.applicationDate).toLocaleDateString()}
+                      {app.applicationDate ? new Date(app.applicationDate).toLocaleDateString() : 'N/A'}
                     </td>
 
-                    {/* ⚙️ 3-Dots Action Column */}
-                    <td className="py-4 px-4 text-right relative">
-                      <button
-                        onClick={() => setActiveMenuId(activeMenuId === app._id ? null : app._id)}
-                        className="p-1.5 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-100"
-                      >
-                        ⋮
-                      </button>
-
-                      {activeMenuId === app._id && (
-                        <div className="absolute right-4 mt-1 w-40 bg-white border border-gray-200 rounded-xl shadow-lg z-50 py-1.5 text-left">
-                          <button
-                            onClick={() => {
-                              setEditingApp(app);
-                              setActiveMenuId(null);
-                            }}
-                            className="w-full px-3 py-2 text-xs text-gray-700 hover:bg-indigo-50 font-medium flex items-center gap-2"
-                          >
-                            ✏️ Edit Details
-                          </button>
-
-                          <div className="my-1 border-t border-gray-100"></div>
-
-                          <button
-                            onClick={() => handleDelete(app._id)}
-                            disabled={deleteMutation.isPending}
-                            className="w-full px-3 py-2 text-xs text-red-600 hover:bg-red-50 font-medium flex items-center gap-2 disabled:opacity-50"
-                          >
-                            🗑️ {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
-                          </button>
-                        </div>
-                      )}
+                    {/* Action Buttons */}
+                    <td className="py-4 px-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => setEditingApp(app)}
+                          className="px-2.5 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-md transition"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(app._id)}
+                          disabled={deleteMutation.isPending}
+                          className="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-md transition disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -285,9 +277,7 @@ export const ApplicationsPage: React.FC = () => {
         )}
       </div>
 
-      {/* ------------------------------------------------------------- */}
       {/* 🪟 EDIT MODAL POPUP */}
-      {/* ------------------------------------------------------------- */}
       {editingApp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="bg-white w-full max-w-lg rounded-xl shadow-xl border border-gray-200 overflow-hidden">
@@ -359,14 +349,26 @@ export const ApplicationsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-1">Job URL</label>
-                <input
-                  type="url"
-                  value={editingApp.jobUrl || ''}
-                  onChange={(e) => setEditingApp({ ...editingApp, jobUrl: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">Application Date</label>
+                  <input
+                    type="date"
+                    value={editingApp.applicationDate ? editingApp.applicationDate.slice(0, 10) : ''}
+                    onChange={(e) => setEditingApp({ ...editingApp, applicationDate: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">Job URL</label>
+                  <input
+                    type="url"
+                    value={editingApp.jobUrl || ''}
+                    onChange={(e) => setEditingApp({ ...editingApp, jobUrl: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
               </div>
 
               <div>
@@ -383,14 +385,14 @@ export const ApplicationsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditingApp(null)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50"
+                  className="px-4 py-2 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updateMutation.isPending}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700 disabled:opacity-50"
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700 transition disabled:opacity-50"
                 >
                   {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
                 </button>

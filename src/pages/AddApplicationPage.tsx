@@ -58,7 +58,7 @@ export const AddApplicationPage: React.FC = () => {
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Company Name *</label>
           <input
-            type="number"
+            type="text"
             name="companyName"
             required
             value={formData.companyName}

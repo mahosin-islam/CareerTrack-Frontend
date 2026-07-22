@@ -24,16 +24,21 @@ export default function DashboardPage() {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ['applications', 'dashboard'], // ক্যাশ মেমরিতে রাখার ইউনিক আইডি
+    queryKey: ['applications', 'dashboard'],
     queryFn: fetchDashboardApplications,
-    staleTime: 1000 * 60 * 5, // ৫ মিনিট ডাটা তাজা থাকবে (পুনরায় লোডিং স্পিনার দেখাবে না)
+    staleTime: 0, // 👈 ক্যাশ স্টেল রাখবে না, যাতে নতুন ডাটা সঙ্গে সঙ্গে রিফ্লেক্ট হয়
+    refetchOnMount: 'always', // 👈 ড্যাশবোর্ডে ঢুকলেই ফ্রেশ ডাটা ফেচ করবে
+    refetchOnWindowFocus: true, // 👈 ট্যাব সুইচ করলে অটো আপডেট হবে
   });
 
   // 📊 Real-Time Dynamic Calculations
   const totalApplications = applications.length;
+  const totalSaved = applications.filter((app) => app.status === 'Saved').length;
+  const totalApplied = applications.filter((app) => app.status === 'Applied').length;
+  const totalAssessment = applications.filter((app) => app.status === 'Assessment').length;
   const totalInterviews = applications.filter((app) => app.status === 'Interview').length;
   const totalOffers = applications.filter((app) => app.status === 'Offer').length;
-  const totalApplied = applications.filter((app) => app.status === 'Applied').length;
+  const totalRejections = applications.filter((app) => app.status === 'Rejected').length;
 
   // সোর্স অনুযায়ী ব্রেকডাউন (LinkedIn, Bdjobs, etc.)
   const sourceCounts = applications.reduce((acc, app) => {
@@ -43,7 +48,7 @@ export default function DashboardPage() {
 
   const recentApplications = applications.slice(0, 5); // সর্বশেষ ৫টি অ্যাপ্লিকেশান
 
-  // 1. Initial Loading State (Skeleton or Simple Text)
+  // 1. Initial Loading State
   if (isLoading) {
     return (
       <div className="p-8 text-center text-gray-500 font-medium animate-pulse">
@@ -79,49 +84,82 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {/* 2. Top Metrics Cards (4 Stats) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* 2. All Requirement Metrics Cards (7 Status Stats + Total) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {/* Total Applications */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Applied</p>
-            <h3 className="text-3xl font-extrabold text-gray-900 mt-1">{totalApplications}</h3>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Applications</p>
+            <h3 className="text-2xl font-extrabold text-gray-900 mt-1">{totalApplications}</h3>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">
+          <div className="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center text-lg">
             📁
           </div>
         </div>
 
-        {/* Applied / In Progress */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+        {/* Saved Jobs */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Active Applied</p>
-            <h3 className="text-3xl font-extrabold text-blue-600 mt-1">{totalApplied}</h3>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Saved Jobs</p>
+            <h3 className="text-2xl font-extrabold text-gray-700 mt-1">{totalSaved}</h3>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold">
+          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-lg">
+            🔖
+          </div>
+        </div>
+
+        {/* Applied Jobs */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Applied</p>
+            <h3 className="text-2xl font-extrabold text-blue-600 mt-1">{totalApplied}</h3>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
             🚀
           </div>
         </div>
 
+        {/* Assessments */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Assessments</p>
+            <h3 className="text-2xl font-extrabold text-purple-600 mt-1">{totalAssessment}</h3>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg">
+            📝
+          </div>
+        </div>
+
         {/* Interviews */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Interviews</p>
-            <h3 className="text-3xl font-extrabold text-amber-500 mt-1">{totalInterviews}</h3>
+            <h3 className="text-2xl font-extrabold text-amber-500 mt-1">{totalInterviews}</h3>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">
+          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
             🎙️
           </div>
         </div>
 
-        {/* Job Offers */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+        {/* Offers Received */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Offers Received</p>
-            <h3 className="text-3xl font-extrabold text-emerald-600 mt-1">{totalOffers}</h3>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Offers</p>
+            <h3 className="text-2xl font-extrabold text-emerald-600 mt-1">{totalOffers}</h3>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
             🎉
+          </div>
+        </div>
+
+        {/* Rejections */}
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Rejections</p>
+            <h3 className="text-2xl font-extrabold text-red-500 mt-1">{totalRejections}</h3>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-lg">
+            ❌
           </div>
         </div>
       </div>
@@ -132,7 +170,7 @@ export default function DashboardPage() {
         <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">Recent Applications</h2>
+              <h2 className="text-lg font-bold text-gray-900">Recently Added Applications</h2>
               <p className="text-xs text-gray-500">Your latest job submissions</p>
             </div>
             <Link
@@ -156,7 +194,7 @@ export default function DashboardPage() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center uppercase text-sm">
-                      {app.companyName.substring(0, 2)}
+                      {app.companyName ? app.companyName.substring(0, 2) : 'JOB'}
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-gray-900">{app.companyName}</h4>
@@ -169,7 +207,7 @@ export default function DashboardPage() {
                       {app.source}
                     </span>
                     <span className="text-xs text-gray-400">
-                      {new Date(app.applicationDate).toLocaleDateString()}
+                      {app.applicationDate ? new Date(app.applicationDate).toLocaleDateString() : 'N/A'}
                     </span>
                   </div>
                 </div>
