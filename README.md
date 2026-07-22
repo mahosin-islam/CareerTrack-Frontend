@@ -1,75 +1,53 @@
-# React + TypeScript + Vite
+# 💼 JobTrackIO — Job Application Tracker (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+JobTrackIO is a modern, full-stack web application designed to help job seekers efficiently track, organize, and manage their job applications in one central dashboard. Built with speed and usability in mind, it features real-time search, multi-criteria filtering, status tracking, and complete application details management.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🔗 Live Links
 
-## React Compiler
+- **Live Frontend Application:** [https://jobtrackio.vercel.app/](https://jobtrackio.vercel.app/)
+- **Live API Base URL:** `https://career-track-backend.vercel.app/api` *(Replace with your live API URL)*
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🛠️ Technology Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Frontend Framework:** React.js (built with Vite / Next.js)
+- **Language:** TypeScript
+- **State & Server Data Fetching:** `@tanstack/react-query` (TanStack Query v5)
+- **Styling:** Tailwind CSS
+- **HTTP Client:** Axios
+- **Routing:** React Router
+- **Deployment:** Vercel
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## ✨ Main Features
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Dashboard & Analytics:** Real-time overview of total applications, active interviews, offers, and rejections.
+- **Full Application Management (CRUD):** Easily add, view detailed entries, edit statuses, and delete applications.
+- **Quick View Details Modal:** Dedicated view modal displaying complete job information, application date, job post link, and notes.
+- **Debounced Real-time Search:** Search applications by company name or job title without lag or excessive API calls (500ms debounce).
+- **Multi-Filter & Sorting:** Filter applications by **Status** (*Saved, Applied, Assessment, Interview, Offer, Rejected*) or **Source** (*LinkedIn, Bdjobs, Indeed, Wellfound, Facebook, Referral, Other*), and sort by date.
+- **Responsive Layout:** Clean UI optimized for mobile, tablet, and desktop screens.
 
-```
+---
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## ⚙️ Environment Variables (`.env.example`)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Create a `.env` or `.env.local` file in the root directory and define the following variables:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```env
+# Base API URL for backend integration
+VITE_API_BASE_URL=[https://your-backend-api-url.com/api](https://your-backend-api-url.com/api)
 
-```
+
+
+💻 Local Installation Instructions
+Follow these steps to set up and run the frontend project locally:
+
+1 Clone the repository:
+
+git clone [https://github.com/your-username/jobtrackio-frontend.git](https://github.com/your-username/jobtrackio-frontend.git)
+cd jobtrackio-frontend
