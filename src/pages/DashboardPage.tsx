@@ -1,5 +1,5 @@
-import  { useState, useEffect } from 'react';
 import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
 import apiClient from '../services/api-client';
 
 export interface Application {
@@ -11,25 +11,23 @@ export interface Application {
   applicationDate: string;
 }
 
+// 📡 API Fetcher Function
+const fetchDashboardApplications = async (): Promise<Application[]> => {
+  const response = await apiClient.get<Application[]>('/applications?sort=newest');
+  return response.data;
+};
+
 export default function DashboardPage() {
-  const [applications, setApplications] = useState<Application[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        // ব্যাকএন্ড থেকে সর্টেড নিউয়েস্ট ডাটা আনা হচ্ছে
-        const response = await apiClient.get<Application[]>('/applications?sort=newest');
-        setApplications(response.data);
-      } catch (err) {
-        console.error('Failed to fetch dashboard data', err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchDashboardData();
-  }, []);
+  // 🚀 TanStack Query Integration
+  const {
+    data: applications = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ['applications', 'dashboard'], // ক্যাশ মেমরিতে রাখার ইউনিক আইডি
+    queryFn: fetchDashboardApplications,
+    staleTime: 1000 * 60 * 5, // ৫ মিনিট ডাটা তাজা থাকবে (পুনরায় লোডিং স্পিনার দেখাবে না)
+  });
 
   // 📊 Real-Time Dynamic Calculations
   const totalApplications = applications.length;
@@ -45,10 +43,20 @@ export default function DashboardPage() {
 
   const recentApplications = applications.slice(0, 5); // সর্বশেষ ৫টি অ্যাপ্লিকেশান
 
+  // 1. Initial Loading State (Skeleton or Simple Text)
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-gray-500 font-medium">
+      <div className="p-8 text-center text-gray-500 font-medium animate-pulse">
         Loading dashboard metrics...
+      </div>
+    );
+  }
+
+  // 2. Error State Handling
+  if (isError) {
+    return (
+      <div className="p-8 text-center text-red-500 font-medium">
+        Failed to load dashboard data. Please try again later.
       </div>
     );
   }
@@ -120,7 +128,6 @@ export default function DashboardPage() {
 
       {/* 3. Middle Section: Recent Activity & Sources Overview */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
         {/* Left Side: Recent 5 Applications (2 Columns) */}
         <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4">
@@ -190,7 +197,9 @@ export default function DashboardPage() {
                   <div key={sourceName} className="space-y-1">
                     <div className="flex justify-between text-xs font-semibold text-gray-700">
                       <span>{sourceName}</span>
-                      <span>{count} ({percentage}%)</span>
+                      <span>
+                        {count} ({percentage}%)
+                      </span>
                     </div>
                     <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                       <div
@@ -204,7 +213,6 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
-
       </div>
     </div>
   );
