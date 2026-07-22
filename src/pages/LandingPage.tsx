@@ -39,7 +39,7 @@ export const LandingPage: React.FC = () => {
                   Get Started for Free
                 </Button>
               </Link>
-              <Link to="/applications">
+              <Link to="/dashboard/applications">
                 <Button variant="outline" size="lg" className="w-full sm:w-auto">
                   Browse Public Jobs
                 </Button>

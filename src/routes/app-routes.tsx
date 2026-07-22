@@ -14,6 +14,7 @@ import DashboardPage from '../pages/DashboardPage';
 
 import { AddApplicationPage } from '../pages/AddApplicationPage';
 import { ApplicationsPage } from '../pages/ApplicationsPage';
+import { ProtectedRoute } from './protected-route';
 
 export const appRouter = createBrowserRouter([
   // 🟢 1. Public Routes (সহজ Navbar লেআউট - Landing, Login, Register)
@@ -36,7 +37,7 @@ export const appRouter = createBrowserRouter([
     ],
   },
 
-  // 🔒 2. Protected Dashboard Routes (সাইডবার লেআউট সহ ড্যাশবোর্ড)
+  
   {
     path: '/dashboard',
     element: (
@@ -47,7 +48,11 @@ export const appRouter = createBrowserRouter([
     children: [
       {
         index: true, // URL: /dashboard (Overview/Stats দেখাবে)
-        element: <DashboardPage />,
+        element:
+      
+            <DashboardPage />,
+       
+      
       },
       {
         path: 'applications', // URL: /dashboard/applications (Applications Table দেখাবে)

@@ -1,12 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../../hooks/use-auth';
 import { Button } from '../ui/button';
+import apiClient from '../../services/api-client'; // 👈 আপনার API Client ইম্পোর্ট করুন
 
 export const DashboardLayout: React.FC = () => {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+    // 🟢 Server Health Status state
+    const [isServerOnline, setIsServerOnline] = useState<boolean>(false);
+    const [isCheckingStatus, setIsCheckingStatus] = useState<boolean>(true);
+
+    useEffect(() => {
+        // 📡 ব্যাকএন্ডের Health Check API হিট করা
+        apiClient.get('/health')
+            .then((res) => {
+                if (res.data?.status === 'ok') {
+                    setIsServerOnline(true);
+                }
+            })
+            .catch(() => setIsServerOnline(false))
+            .finally(() => setIsCheckingStatus(false));
+    }, []);
 
     const handleLogout = () => {
         logout();
@@ -21,7 +38,7 @@ export const DashboardLayout: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-slate-50 flex">
-            {/* 📱 Mobile Backdrop (মোবাইলে সাইডবার খুললে পেছনের অংশ আবছা করার জন্য) */}
+            {/* 📱 Mobile Backdrop */}
             {isMobileMenuOpen && (
                 <div
                     className="fixed inset-0 bg-black/50 z-40 md:hidden transition-opacity"
@@ -29,7 +46,7 @@ export const DashboardLayout: React.FC = () => {
                 />
             )}
 
-            {/* 🟢 Sidebar (Desktop + Mobile Responsive Drawer) */}
+            {/* 🟢 Sidebar */}
             <aside
                 className={`w-64 bg-white border-r border-gray-200 flex flex-col justify-between fixed md:sticky top-0 h-screen z-50 transition-transform duration-300 ease-in-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
                     }`}
@@ -71,17 +88,33 @@ export const DashboardLayout: React.FC = () => {
                         >
                             📋 Applications
                         </NavLink>
-                        <NavLink to="/dashboard/add-application"
+                        <NavLink
+                            to="/dashboard/add-application"
                             className={linkClass}
-                             onClick={() => setIsMobileMenuOpen(false)}
-                            >
+                            onClick={() => setIsMobileMenuOpen(false)}
+                        >
                             ➕ Add Application
                         </NavLink>
                     </nav>
                 </div>
 
-                {/* Sidebar Footer / User Profile */}
+                {/* Sidebar Footer / User Profile & System Status */}
                 <div className="p-4 border-t border-gray-200 flex flex-col gap-3">
+                    {/* 🚦 System Health Status Badge */}
+                    <div className="px-2 py-1.5 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <span className="text-xs font-medium text-slate-500">System Status</span>
+                        {isCheckingStatus ? (
+                            <span className="text-[10px] text-gray-400 animate-pulse">Checking...</span>
+                        ) : (
+                            <div className="flex items-center gap-1.5">
+                                <span className={`w-2 h-2 rounded-full ${isServerOnline ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></span>
+                                <span className={`text-xs font-semibold ${isServerOnline ? 'text-emerald-600' : 'text-red-600'}`}>
+                                    {isServerOnline ? 'Online' : 'Offline'}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
                     <div className="flex items-center gap-3 px-2">
                         <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
                             {user?.name?.charAt(0).toUpperCase() || 'U'}
@@ -91,6 +124,7 @@ export const DashboardLayout: React.FC = () => {
                             <p className="text-xs text-gray-500 truncate">{user?.email}</p>
                         </div>
                     </div>
+
                     <Button
                         variant="outline"
                         size="sm"
@@ -104,7 +138,7 @@ export const DashboardLayout: React.FC = () => {
 
             {/* 🔵 Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0">
-                {/* Mobile Navbar Header with Menu Toggle */}
+                {/* Mobile Navbar Header */}
                 <header className="md:hidden bg-white border-b border-gray-200 p-4 flex justify-between items-center sticky top-0 z-30">
                     <div className="flex items-center gap-3">
                         <button
